@@ -4,9 +4,9 @@
     {
       "id": "video-gif",
       "title": "Video to GIF",
-      "summary": "Trim a video and export a looping GIF.",
-      "version": "1.0.0",
-      "sha256": "26ea8697a93b10851a59de091416de78eefd8d77081fb4b8f5540ffa60f1cb2b"
+      "summary": "Trim a video and export a looping GIF. Includes improved dark-mode contrast.",
+      "version": "1.0.1",
+      "sha256": "be3c7ded58ef15a2bd5088ad0e2c0e1d125ed28762a6378ce588e389113d6cce"
     },
     {
       "id": "mobile-invoice",
@@ -95,23 +95,23 @@
     {
       "id": "excel-editor",
       "title": "Excel Editor",
-      "summary": "Edit XLSX cells, formulas and font styles, keeping existing sheets and package parts.",
-      "version": "1.0.0",
-      "sha256": "75192a5ede0ef1c59abadeaf543eeacc7b207be897c029477f04a3d165468e9d"
+      "summary": "Edit XLSX on a scrolling sheet with formulas, column totals, merge, colors, and adjustable row heights and column widths.",
+      "version": "1.1.0",
+      "sha256": "bd149d10d753696d185468ac8270f6aaae1a79f3e2869c16d1cb442f41c8c4ad"
     },
     {
       "id": "pdf-editor",
       "title": "PDF Editor",
-      "summary": "Complete downloaded PDF editing interface: text annotations, area highlights, page rotation/reordering and PDF export through device PDF APIs.",
-      "version": "1.1.0",
-      "sha256": "dd5af4ef23952a2735a7b055d3d4b50f6f7a685b2517a46e0c2c3d7d718b82b9"
+      "summary": "Use PDF markup and page tools. The latest app supports PDF merge, blank pages, duplication and extraction.",
+      "version": "1.2.0",
+      "sha256": "35450b45cd8f3b57456dd2569b98b787297b5f6e06c02e2656e0a55a1debaac5"
     },
     {
       "id": "ppt-editor",
       "title": "PowerPoint Editor",
-      "summary": "Edit PPTX text and font styles, add text boxes, duplicate/reorder/remove slides and export.",
-      "version": "1.0.0",
-      "sha256": "43807c0333c45019ec4e062214cce2ebb89fab0b060e029defe19cab89ef2ed6"
+      "summary": "Edit slides on a visual canvas. Add slides, text and images, reposition objects, reorder slides and export PPTX.",
+      "version": "1.1.0",
+      "sha256": "87069b755d03e909fdba6d5aa19910aca606e9668624c1707d2f7f968c4d6dea"
     },
     {
       "id": "sudoku-game",

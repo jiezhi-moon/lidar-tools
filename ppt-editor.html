@@ -650,7 +650,21 @@ Program, unless a warranty or assumption of liability accompanies a
 copy of the Program in return for a fee.
 
                      END OF TERMS AND CONDITIONS
- --><style>*{box-sizing:border-box}body{font:16px -apple-system,system-ui;margin:0;background:#f3f5f8;color:#172333}header{position:sticky;top:0;z-index:3;background:#f8fafbee;padding:12px;backdrop-filter:blur(14px);border-bottom:1px solid #d5dce4}h1{font-size:20px;margin:0 0 10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}button,input,select,textarea{font:inherit;border:1px solid #c5cfd9;border-radius:9px;padding:9px;background:#fff;color:inherit}button{color:#1460b1;touch-action:manipulation}button:disabled{opacity:.45}input[type=number]{width:84px}textarea{width:100%;min-height:70px}main{padding:12px}.note,#status{font-size:13px;color:#586a7e;line-height:1.5}#grid{overflow:auto;max-height:65vh;border:1px solid #cbd5df;background:white}table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #d8dfe6;padding:9px;min-width:95px;max-width:210px;white-space:pre-wrap;overflow-wrap:anywhere}td.selected{outline:2px solid #1876cf;background:#edf6ff}th{position:sticky;top:0;background:#edf1f6;min-width:48px}.paragraph{padding:12px;background:white;border-radius:12px;margin:12px 0}#preview{position:relative;background:white;border:1px solid #d1dae3;width:100%;overflow:hidden;color:#111}dialog{max-width:340px;border:1px solid #c7d3de;border-radius:16px}dialog::backdrop{background:#0008}#value{flex:1;min-width:170px}@media(prefers-color-scheme:dark){body{background:#111923;color:#e2eaf3}header{background:#182230ee}button,input,select,textarea,.paragraph{background:#202e3c;color:#e2eaf3;border-color:#455366}td,th{border-color:#39495b}#grid{background:#192430}th{background:#253244}td.selected{background:#193a5e}.note,#status{color:#a9b8ca}dialog{background:#192430;color:white}}</style><header><h1>PowerPoint Editor</h1><div class="row"><button id="import">Import PPTX</button><button id="new">New</button><button id="save" disabled>Export PPTX</button></div><p id="status" role="status">Import an Office file or create a new one. Processing stays on this device.</p></header><input id="fileInput" type="file" accept=".pptx" hidden><main><fieldset id="editor" disabled style="border:0;padding:0;min-width:0"><div class="row"><select id="slides" aria-label="Slide"></select><span id="slideInfo"></span><button id="earlier">Move earlier</button><button id="later">Move later</button><button id="addText">Add text box</button><button id="duplicate">Duplicate slide</button><button id="removeSlide">Delete slide</button></div><p class="note">Edit slide text and font size/bold below. The simplified preview does not reproduce every layout, group, theme or animation. Original package parts and media are retained in the exported PPTX. Legacy PPT is not supported.</p><div id="preview"></div><div id="texts"></div></fieldset></main><dialog id="replaceDialog"><p>Discard unsaved changes and import another file?</p><div class="row"><button id="replaceCancel">Cancel</button><button id="replaceOK">Continue</button></div></dialog><dialog id="newDialog"><p>Discard unsaved changes and create a new file?</p><div class="row"><button id="newCancel">Cancel</button><button id="newOK">Continue</button></div></dialog><dialog id="deleteDialog"><p>Delete this slide?</p><button id="deleteCancel">Cancel</button><button id="deleteOK">Delete</button></dialog><script>/*!
+ --><style>*{box-sizing:border-box}body{font:16px -apple-system,system-ui;margin:0;background:#f3f5f8;color:#172333}header{position:sticky;top:0;z-index:3;background:#f8fafbee;padding:12px;backdrop-filter:blur(14px);border-bottom:1px solid #d5dce4}h1{font-size:20px;margin:0 0 10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}button,input,select,textarea{font:inherit;border:1px solid #c5cfd9;border-radius:9px;padding:9px;background:#fff;color:inherit}button{color:#1460b1;touch-action:manipulation}button:disabled{opacity:.45}input[type=number]{width:84px}textarea{width:100%;min-height:70px}main{padding:12px}.note,#status{font-size:13px;color:#586a7e;line-height:1.5}#grid{overflow:auto;max-height:65vh;border:1px solid #cbd5df;background:white}table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #d8dfe6;padding:9px;min-width:95px;max-width:210px;white-space:pre-wrap;overflow-wrap:anywhere}td.selected{outline:2px solid #1876cf;background:#edf6ff}th{position:sticky;top:0;background:#edf1f6;min-width:48px}.paragraph{padding:12px;background:white;border-radius:12px;margin:12px 0}#preview{position:relative;background:white;border:1px solid #d1dae3;width:100%;overflow:hidden;color:#111}dialog{max-width:340px;border:1px solid #c7d3de;border-radius:16px}dialog::backdrop{background:#0008}#value{flex:1;min-width:170px}@media(prefers-color-scheme:dark){body{background:#111923;color:#e2eaf3}header{background:#182230ee}button,input,select,textarea,.paragraph{background:#202e3c;color:#e2eaf3;border-color:#455366}td,th{border-color:#39495b}#grid{background:#192430}th{background:#253244}td.selected{background:#193a5e}.note,#status{color:#a9b8ca}dialog{background:#192430;color:white}}</style><style>
+#slideNav{display:flex;gap:6px;overflow:auto;margin:0 0 10px;padding:3px 0}#slideNav button{min-width:38px}#slideNav button[aria-current=page]{background:#1460b1;color:white}.slide-toolbar details[open]{flex-basis:100%}
+.slide-desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:12px;align-items:start}.preview-desk{background:#d9e1ec;padding:12px;border-radius:10px}#preview{container-type:inline-size}.slide-object{position:absolute;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;cursor:grab;touch-action:none;outline-offset:-2px}.slide-object.selected,.slide-object:focus-visible{outline:2px solid #237fdb}.slide-object img{width:100%;height:100%;object-fit:fill;pointer-events:none}.slide-inspector{border:1px solid #bdc9d5;border-radius:10px;padding:10px}.inspector-header{justify-content:space-between}.geometry-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.geometry-fields input{display:block;max-width:100%}summary{cursor:pointer}h1{font-size:17px;margin-bottom:2px}#status{margin:0}.paragraph{margin:8px 0}.paragraph label:first-child{display:block}.paragraph textarea{margin-top:6px}.paragraph input[type=color]{max-width:50px;padding:2px}.sr-only{position:absolute;clip-path:inset(50%)}[hidden]{display:none!important}
+@media(prefers-color-scheme:dark){.preview-desk{background:#263244}.slide-inspector{border-color:#455366}}
+@media(max-width:700px){.slide-desk{grid-template-columns:minmax(0,1fr)}.preview-desk{padding:6px}.slide-inspector{padding:8px}main,header{padding:8px}button,select{padding:7px}}
+</style><header><h1>PowerPoint Editor</h1><div class="row"><button id="import">Import PPTX</button><button id="new">New</button><button id="save" disabled>Export PPTX</button></div><p id="status" role="status">Import an Office file or create a new one. Processing stays on this device.</p></header><input id="fileInput" type="file" accept=".pptx" hidden><main><fieldset id="editor" disabled style="border:0;padding:0;min-width:0"><div class="slide-toolbar row"><label><span class="sr-only">Slide</span><select id="slides"></select></label><span id="slideInfo"></span><button id="blank">Add slide</button><button id="addText">Add text</button><button id="addImage">Add image</button><input id="imageFile" type="file" accept="image/png,image/jpeg" hidden><details><summary>Slide options</summary><div class="row"><button id="earlier">Move earlier</button><button id="later">Move later</button><button id="duplicate">Duplicate</button><button id="removeSlide">Delete slide</button></div></details></div>
+<nav id="slideNav" aria-label="Slides"></nav>
+<div class="slide-desk">
+<section class="preview-desk"><div id="preview" aria-label="Slide preview"></div></section>
+<aside class="slide-inspector"><div class="row inspector-header"><strong id="shapeName">Select an object on the slide</strong><button id="removeShape" disabled>Delete object</button></div><div id="texts"></div>
+<details id="geometry" hidden><summary>Position &amp; size</summary><div class="geometry-fields">
+<label>X (%) <input id="shapeX" type="number" min="0" max="100" step=".1"></label><label>Y (%) <input id="shapeY" type="number" min="0" max="100" step=".1"></label>
+<label>Width (%) <input id="shapeW" type="number" min="1" max="100" step=".1"></label><label>Height (%) <input id="shapeH" type="number" min="1" max="100" step=".1"></label>
+<button id="applyGeometry">Apply</button></div></details></aside>
+</div></fieldset></main><dialog id="replaceDialog"><p>Discard unsaved changes and import another file?</p><div class="row"><button id="replaceCancel">Cancel</button><button id="replaceOK">Continue</button></div></dialog><dialog id="newDialog"><p>Discard unsaved changes and create a new file?</p><div class="row"><button id="newCancel">Cancel</button><button id="newOK">Continue</button></div></dialog><dialog id="deleteDialog"><p>Delete this slide?</p><button id="deleteCancel">Cancel</button><button id="deleteOK">Delete</button></dialog><script>/*!
 
 JSZip v3.10.1 - A JavaScript class for generating and reading zip files
 <http://stuartk.com/jszip>
@@ -684,19 +698,289 @@ $('save').onclick=saveOffice;
 window.officeTest={openBytes,saveOffice,get zip(){return zip},get docs(){return docs}};
 
 let slides=[],slideIndex=0,presentation=null,presentationRels=null,currentDoc=null,currentPath='',editing=[];
-async function loadOffice(){presentation=await doc('ppt/presentation.xml');presentationRels=await doc('ppt/_rels/presentation.xml.rels');await refreshSlides();slideIndex=0;await showSlide()}
+async function loadOffice(){paragraphsWithNewlines.clear();presentation=await doc('ppt/presentation.xml');presentationRels=await doc('ppt/_rels/presentation.xml.rels');await refreshSlides();slideIndex=0;await showSlide()}
 async function refreshSlides(){const rels=new Map(Array.from(presentationRels.documentElement.children).map(r=>[r.getAttribute('Id'),r.getAttribute('Target')]));slides=nodes(presentation,P,'sldId').map(id=>({id,path:resolve('ppt/presentation.xml',rels.get(id.getAttributeNS(R,'id'))||'')}));if(!slides.length)throw Error('No slides.');$('slides').replaceChildren();slides.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent='Slide '+(i+1);$('slides').append(o)});$('slides').value=slideIndex}
-async function showSlide(){slideIndex=Math.max(0,Math.min(slides.length-1,slideIndex));$('slides').value=slideIndex;currentPath=slides[slideIndex].path;currentDoc=await doc(currentPath);editing=[];$('texts').replaceChildren();const paragraphs=nodes(currentDoc,A,'p');paragraphs.forEach((p,index)=>{const texts=nodes(p,A,'t');if(!texts.length)return;const box=document.createElement('div');box.className='paragraph';const label=document.createElement('label');label.textContent='Text '+(index+1);const input=document.createElement('textarea');input.value=texts.map(t=>t.textContent).join('');input.rows=Math.min(5,Math.max(2,input.value.split('\n').length));input.oninput=()=>{texts[0].textContent=input.value;for(const t of texts.slice(1))t.textContent='';dirty=true;renderSlide()};box.append(label,input);const controls=document.createElement('div');controls.className='row';const size=document.createElement('input');size.type='number';size.min=8;size.max=144;size.value=(nodes(p,A,'rPr')[0]?.getAttribute('sz')||2400)/100;size.setAttribute('aria-label','Font size for text '+(index+1));const bold=document.createElement('input');bold.type='checkbox';bold.checked=nodes(p,A,'rPr')[0]?.getAttribute('b')==='1';const bLabel=document.createElement('label');bLabel.append(bold,document.createTextNode('Bold'));const button=document.createElement('button');button.textContent='Apply style';button.onclick=()=>{for(const run of nodes(p,A,'r')){let props=Array.from(run.children).find(n=>n.localName==='rPr');if(!props){props=currentDoc.createElementNS(A,'a:rPr');run.insertBefore(props,run.firstChild)}props.setAttribute('sz',Math.round(Math.max(8,Math.min(144,Number(size.value)||24))*100));props.setAttribute('b',bold.checked?'1':'0')}dirty=true;renderSlide()};controls.append(size,bLabel,button);box.append(controls);$('texts').append(box);editing.push({p,input})});await renderSlide();$('slideInfo').textContent=(slideIndex+1)+' / '+slides.length+' slides';}
-async function renderSlide(){const canvas=$('preview');canvas.replaceChildren();const dimensions=nodes(presentation,P,'sldSz')[0],width=Number(dimensions?.getAttribute('cx')||9144000),height=Number(dimensions?.getAttribute('cy')||6858000);canvas.style.aspectRatio=width+'/'+height;
-let rels=new Map();const base=currentPath.split('/').pop(),relPath=currentPath.slice(0,currentPath.lastIndexOf('/')+1)+'_rels/'+base+'.rels';if(zip.file(relPath)){const d=await doc(relPath);rels=new Map(Array.from(d.documentElement.children).filter(r=>r.getAttribute('TargetMode')!=='External').map(r=>[r.getAttribute('Id'),resolve(currentPath,r.getAttribute('Target'))]))}
-for(const shape of [...nodes(currentDoc,P,'sp'),...nodes(currentDoc,P,'pic')]){const off=nodes(shape,A,'off')[0],ext=nodes(shape,A,'ext')[0];if(!off||!ext)continue;const box=document.createElement('div');box.style.cssText='position:absolute;overflow:hidden;left:'+(Number(off.getAttribute('x'))/width*100)+'%;top:'+(Number(off.getAttribute('y'))/height*100)+'%;width:'+(Number(ext.getAttribute('cx'))/width*100)+'%;height:'+(Number(ext.getAttribute('cy'))/height*100)+'%';
-const blip=nodes(shape,A,'blip')[0];if(blip){const path=rels.get(blip.getAttributeNS(R,'embed'));if(path&&zip.file(path)){const image=document.createElement('img');const ext=path.split('.').pop().toLowerCase(),mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',svg:'image/svg+xml'}[ext];if(mime){image.src='data:'+mime+';base64,'+await zip.file(path).async('base64');image.style='width:100%;height:100%;object-fit:contain';box.append(image)}}}else for(const p of nodes(shape,A,'p')){const text=document.createElement('div');text.textContent=nodes(p,A,'t').map(t=>t.textContent).join('');const props=nodes(p,A,'rPr')[0];text.style.fontSize=Math.max(8,Number(props?.getAttribute('sz')||2400)/100*.45)+'px';text.style.fontWeight=props?.getAttribute('b')==='1'?'bold':'normal';text.style.whiteSpace='pre-wrap';const color=nodes(props||p,A,'srgbClr')[0]?.getAttribute('val');if(/^[a-f0-9]{6}$/i.test(color||''))text.style.color='#'+color;box.append(text)}canvas.append(box)}
+let selectedShape=null, renderSequence=0;
+const inheritedGeometry=new WeakMap();
+function slideSize(){
+  const size=nodes(presentation,P,'sldSz')[0];
+  return {width:Number(size?.getAttribute('cx')||9144000),height:Number(size?.getAttribute('cy')||6858000)};
 }
+const own=(element,name)=>Array.from(element?.children??[]).find(child=>child.localName===name);
+function shapeGeometry(shape){
+  const transform=own(own(shape,'spPr'),'xfrm')??inheritedGeometry.get(shape);
+  return {offset:own(transform,'off'),size:own(transform,'ext')};
+}
+function assignGeometry(shape){
+  const properties=own(shape,'spPr'),fallback=inheritedGeometry.get(shape);
+  if(!properties||!fallback||own(properties,'xfrm'))return;
+  properties.prepend(fallback.cloneNode(true));
+}
+function placeholderKey(shape){
+  const placeholder=nodes(shape,P,'ph')[0];
+  if(!placeholder)return null;
+  return {type:placeholder.getAttribute('type')||'body',index:placeholder.getAttribute('idx')||'0'};
+}
+async function loadPlaceholders(rels){
+  const item=Array.from(rels.documentElement.children).find(node=>node.getAttribute('Type')?.endsWith('/slideLayout')&&node.getAttribute('TargetMode')!=='External');
+  if(!item)return [];
+  const path=resolve(currentPath,item.getAttribute('Target')), layout=await doc(path);
+  const types=[layout];
+  const relPath=relationshipsPath(path);
+  if(zip.file(relPath)){
+    const links=await doc(relPath);
+    const master=Array.from(links.documentElement.children).find(node=>node.getAttribute('Type')?.endsWith('/slideMaster')&&node.getAttribute('TargetMode')!=='External');
+    if(master)types.push(await doc(resolve(path,master.getAttribute('Target'))));
+  }
+  return types.flatMap(document=>nodes(document,P,'sp').map(shape=>({
+    key:placeholderKey(shape),transform:own(own(shape,'spPr'),'xfrm'),
+  })).filter(item=>item.key&&own(item.transform,'off')&&own(item.transform,'ext')));
+}
+function inheritShape(shape,placeholders,width,height){
+  if(shapeGeometry(shape).offset)return;
+  const key=placeholderKey(shape);
+  if(!key)return;
+  const sample=placeholders.find(item=>item.key.type===key.type&&item.key.index===key.index)
+    ?? placeholders.find(item=>item.key.index===key.index)
+    ?? placeholders.find(item=>item.key.type===key.type);
+  if(sample){inheritedGeometry.set(shape,shape.ownerDocument.importNode(sample.transform,true));return;}
+  const isTitle=['title','ctrTitle'].includes(key.type);
+  const doc=shape.ownerDocument,transform=doc.createElementNS(A,'a:xfrm');
+  const offset=doc.createElementNS(A,'a:off'),size=doc.createElementNS(A,'a:ext');
+  offset.setAttribute('x',Math.round(width*.07));offset.setAttribute('y',Math.round(height*(isTitle ? .08 : .29)));
+  size.setAttribute('cx',Math.round(width*.86));size.setAttribute('cy',Math.round(height*(isTitle ? .17 : .56)));
+  transform.append(offset,size);inheritedGeometry.set(shape,transform);
+}
+function paragraphs(shape){return Array.from(own(shape,'txBody')?.children??[]).filter(item=>item.localName==='p');}
+function shapeTitle(shape){return nodes(shape,P,'cNvPr')[0]?.getAttribute('name')||'Object';}
+async function showSlide(){
+  slideIndex=Math.max(0,Math.min(slides.length-1,slideIndex));$('slides').value=slideIndex;
+  currentPath=slides[slideIndex].path;currentDoc=await doc(currentPath);selectedShape=null;
+  $('slideNav').replaceChildren(...slides.map((slide,index)=>{
+    const button=document.createElement('button');button.type='button';button.textContent=index+1;
+    button.setAttribute('aria-label','Slide '+(index+1));button.setAttribute('aria-current',index===slideIndex?'page':'false');
+    button.onclick=async()=>{slideIndex=index;await showSlide();};
+    return button;
+  }));
+  $('slideNav').querySelector('[aria-current=page]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+  $('slideInfo').textContent=`Slide ${slideIndex+1} of ${slides.length}`;
+  renderInspector();await renderSlide();
+}
+function selectShape(shape){
+  if(selectedShape===shape)return;
+  selectedShape=shape;
+  for(const box of $('preview').querySelectorAll('.slide-object'))box.classList.toggle('selected',box.shape===shape);
+  renderInspector();
+}
+function renderInspector(){
+  $('texts').replaceChildren();
+  $('shapeName').textContent=selectedShape?shapeTitle(selectedShape):'Select an object on the slide';
+  $('removeShape').disabled=!selectedShape;
+  $('geometry').hidden=!selectedShape;
+  const geometry=selectedShape&&shapeGeometry(selectedShape);
+  if(geometry?.offset&&geometry?.size){
+    const {width,height}=slideSize();
+    for(const [id,unit,node,property] of [['shapeX',width,geometry.offset,'x'],['shapeY',height,geometry.offset,'y'],['shapeW',width,geometry.size,'cx'],['shapeH',height,geometry.size,'cy']]){
+      $(id).value=+(Number(node.getAttribute(property))*100/unit).toFixed(1);
+    }
+  }
+  if(!selectedShape)return;
+  const textParagraphs=paragraphs(selectedShape).filter(paragraph=>nodes(paragraph,A,'t').length);
+  textParagraphs.forEach((paragraph,index)=>{
+    const textRuns=nodes(paragraph,A,'t'),section=document.createElement('section');
+    section.className='paragraph';
+    const label=document.createElement('label');
+    label.textContent=textParagraphs.length===1?'Text':'Paragraph '+(index+1);
+    const input=document.createElement('textarea');
+    input.value=displayText(paragraph);input.rows=3;
+    input.oninput=()=>{
+      const firstRun=textRuns[0].parentElement;
+      for(const node of Array.from(paragraph.children))if(node.localName==='br')node.remove();
+      for(const text of textRuns.slice(1))text.textContent='';
+      const [first,...rest]=input.value.split('\n');
+      textRuns[0].textContent=first;
+      if(rest.length){
+        // Additional lines become DrawingML line break and run elements at export.
+        const lineRuns=[];
+        for(const line of rest){
+          const br=currentDoc.createElementNS(A,'a:br'),run=firstRun.cloneNode(true);
+          nodes(run,A,'t')[0].textContent=line;
+          lineRuns.push(br,run);
+        }
+        paragraphsWithNewlines.set(paragraph,lineRuns);
+      }else paragraphsWithNewlines.delete(paragraph);
+      paragraphDisplay.set(paragraph,input.value);
+      dirty=true;renderSlide();
+    };
+    label.append(input);section.append(label);
+    const toolbar=document.createElement('div');toolbar.className='row';
+    const size=document.createElement('input');size.type='number';size.min=8;size.max=144;
+    const props=nodes(paragraph,A,'rPr')[0];
+    size.value=Number(props?.getAttribute('sz')||2400)/100;size.setAttribute('aria-label','Font size');
+    const color=document.createElement('input');color.type='color';color.setAttribute('aria-label','Text color');
+    const rgb=props&&nodes(props,A,'srgbClr')[0]?.getAttribute('val');
+    color.value=/^[\da-f]{6}$/i.test(rgb||'')?'#'+rgb:'#172333';
+    const bold=document.createElement('input');bold.type='checkbox';bold.checked=props?.getAttribute('b')==='1';
+    const boldLabel=document.createElement('label');boldLabel.append(bold,' Bold');
+    const apply=document.createElement('button');apply.type='button';apply.textContent='Apply text style';
+    apply.onclick=()=>{
+      for(const run of [...nodes(paragraph,A,'r'),...(paragraphsWithNewlines.get(paragraph)??[]).filter(node=>node.localName==='r')]){
+        let properties=own(run,'rPr');
+        if(!properties){properties=currentDoc.createElementNS(A,'a:rPr');run.prepend(properties);}
+        properties.setAttribute('sz',Math.round(Math.max(8,Math.min(144,Number(size.value)||24))*100));
+        properties.setAttribute('b',bold.checked?'1':'0');
+        for(const node of Array.from(properties.children))if(['noFill','solidFill','gradFill','blipFill','pattFill','grpFill'].includes(node.localName))node.remove();
+        const fill=currentDoc.createElementNS(A,'a:solidFill'),rgb=currentDoc.createElementNS(A,'a:srgbClr');
+        rgb.setAttribute('val',color.value.slice(1).toUpperCase());fill.append(rgb);
+        properties.insertBefore(fill,Array.from(properties.children).find(item=>item.localName!=='ln')||null);
+      }
+      dirty=true;renderSlide();
+    };
+    toolbar.append(size,color,boldLabel,apply);section.append(toolbar);$('texts').append(section);
+  });
+}
+const paragraphsWithNewlines=new Map(),paragraphDisplay=new WeakMap();
+async function renderSlide(){
+  const stamp=++renderSequence, canvas=$('preview'), {width,height}=slideSize(), page=currentDoc;
+  canvas.style.aspectRatio=width+'/'+height;
+  const fragment=document.createDocumentFragment();
+  let rels=new Map(),placeholders=[];
+  const relPath=relationshipsPath(currentPath);
+  if(zip.file(relPath)){
+    const relDoc=await doc(relPath);
+    rels=new Map(Array.from(relDoc.documentElement.children).filter(node=>node.getAttribute('TargetMode')!=='External').map(node=>[node.getAttribute('Id'),resolve(currentPath,node.getAttribute('Target'))]));
+    try{placeholders=await loadPlaceholders(relDoc);}catch{}
+  }
+  if(stamp!==renderSequence)return;
+  for(const shape of nodes(page,P,'spTree')[0]?.children??[]){
+    if(!['sp','pic'].includes(shape.localName))continue;
+    inheritShape(shape,placeholders,width,height);
+    const {offset,size}=shapeGeometry(shape);
+    if(!offset||!size)continue;
+    const box=document.createElement('div'),x=Number(offset.getAttribute('x')),y=Number(offset.getAttribute('y'));
+    box.className='slide-object';box.shape=shape;box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label',shapeTitle(shape));
+    box.classList.toggle('selected',selectedShape===shape);
+    Object.assign(box.style,{left:x/width*100+'%',top:y/height*100+'%',width:Number(size.getAttribute('cx'))/width*100+'%',height:Number(size.getAttribute('cy'))/height*100+'%'});
+    let tracking=null;
+    box.onpointerdown=event=>{
+      if(event.button!==0)return;
+      selectShape(shape);box.setPointerCapture(event.pointerId);
+      tracking={id:event.pointerId,clientX:event.clientX,clientY:event.clientY,moved:false};
+    };
+    box.onpointermove=event=>{
+      if(tracking?.id!==event.pointerId)return;
+      const dx=event.clientX-tracking.clientX,dy=event.clientY-tracking.clientY;
+      if(!tracking.moved&&Math.hypot(dx,dy)<5)return;
+      if(!tracking.moved)assignGeometry(shape);
+      tracking.moved=true;
+      const left=Math.min(width*.98,Math.max(0,x+dx*width/canvas.clientWidth));
+      const top=Math.min(height*.98,Math.max(0,y+dy*height/canvas.clientHeight));
+      box.style.left=left/width*100+'%';box.style.top=top/height*100+'%';
+      const current=shapeGeometry(shape).offset;
+      current.setAttribute('x',Math.round(left));current.setAttribute('y',Math.round(top));dirty=true;
+    };
+    box.onlostpointercapture=()=>{if(tracking?.moved){renderInspector();renderSlide();}tracking=null;};
+    box.ondblclick=()=> $('texts').querySelector('textarea')?.focus();
+    box.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectShape(shape);$('texts').querySelector('textarea')?.focus();}};
+    const image=nodes(shape,A,'blip')[0];
+    if(image){
+      const name=rels.get(image.getAttributeNS(R,'embed')),asset=zip.file(name||'');
+      if(asset){
+        const ext=name.split('.').pop().toLowerCase(),mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',svg:'image/svg+xml'}[ext];
+        if(mime){const picture=document.createElement('img');picture.src='data:'+mime+';base64,'+await asset.async('base64');picture.alt='';picture.draggable=false;box.append(picture);}
+      }
+    }else for(const paragraph of paragraphs(shape)){
+      const text=document.createElement('div'),properties=nodes(paragraph,A,'rPr')[0];
+      text.textContent=displayText(paragraph);
+      text.style.fontSize=Math.max(.7,Number(properties?.getAttribute('sz')||2400)/100*1270000/width)+'cqw';
+      text.style.fontWeight=properties?.getAttribute('b')==='1'?'bold':'normal';
+      const color=properties&&nodes(properties,A,'srgbClr')[0]?.getAttribute('val');
+      if(/^[\da-f]{6}$/i.test(color||''))text.style.color='#'+color;
+      box.append(text);
+    }
+    fragment.append(box);
+  }
+  if(stamp===renderSequence)canvas.replaceChildren(fragment);
+}
+function displayText(paragraph){
+  return paragraphDisplay.get(paragraph)??Array.from(paragraph.children).map(node=>node.localName==='br'?'\n':nodes(node,A,'t')[0]?.textContent??'').join('');
+}
+function relationshipsPath(path){
+  const index=path.lastIndexOf('/')+1;
+  return path.slice(0,index)+'_rels/'+path.slice(index)+'.rels';
+}
+$('applyGeometry').onclick=()=>{
+  if(!selectedShape)return;
+  assignGeometry(selectedShape);
+  const {offset,size}=shapeGeometry(selectedShape),{width,height}=slideSize();
+  for(const [id,unit,node,property,min] of [['shapeX',width,offset,'x',0],['shapeY',height,offset,'y',0],['shapeW',width,size,'cx',1],['shapeH',height,size,'cy',1]]){
+    const value=Number($(id).value);
+    if(!Number.isFinite(value))return;
+    node.setAttribute(property,Math.round(Math.min(100,Math.max(min,value))*unit/100));
+  }
+  dirty=true;renderSlide();
+};
+$('removeShape').onclick=()=>{
+  if(!selectedShape||!confirm('Delete this object from the slide?'))return;
+  for(const paragraph of paragraphs(selectedShape))paragraphsWithNewlines.delete(paragraph);
+  selectedShape.remove();selectedShape=null;dirty=true;renderInspector();renderSlide();
+};
 $('slides').onchange=async()=>{slideIndex=Number($('slides').value);await showSlide()};$('earlier').onclick=()=>moveSlide(-1);$('later').onclick=()=>moveSlide(1);
 async function moveSlide(direction){const target=slideIndex+direction;if(target<0||target>=slides.length)return;const parent=slides[slideIndex].id.parentNode;if(direction<0)parent.insertBefore(slides[slideIndex].id,slides[target].id);else parent.insertBefore(slides[target].id,slides[slideIndex].id);slideIndex=target;dirty=true;await refreshSlides();await showSlide()}
-$('duplicate').onclick=async()=>{try{let n=1;while(zip.file('ppt/slides/slide'+n+'.xml'))n++;const target='ppt/slides/slide'+n+'.xml';zip.file(target,new XMLSerializer().serializeToString(currentDoc));const originalRel=currentPath.slice(0,currentPath.lastIndexOf('/')+1)+'_rels/'+currentPath.split('/').pop()+'.rels';if(zip.file(originalRel)){const rel=xml(new XMLSerializer().serializeToString(await doc(originalRel)));for(const node of Array.from(rel.documentElement.children))if(node.getAttribute('Type')?.endsWith('/notesSlide'))node.remove();zip.file('ppt/slides/_rels/slide'+n+'.xml.rels',new XMLSerializer().serializeToString(rel))}
-let rid=1;const ids=new Set(Array.from(presentationRels.documentElement.children).map(r=>r.getAttribute('Id')));while(ids.has('rId'+rid))rid++;const rel=presentationRels.createElementNS(presentationRels.documentElement.namespaceURI,'Relationship');rel.setAttribute('Id','rId'+rid);rel.setAttribute('Type',R+'/slide');rel.setAttribute('Target','slides/slide'+n+'.xml');presentationRels.documentElement.append(rel);const id=presentation.createElementNS(P,'p:sldId');id.setAttribute('id',Math.max(255,...slides.map(s=>Number(s.id.getAttribute('id'))))+1);id.setAttributeNS(R,'r:id','rId'+rid);slides[slideIndex].id.parentNode.insertBefore(id,slides[slideIndex].id.nextSibling);const types=await doc('[Content_Types].xml'),type=types.createElementNS(types.documentElement.namespaceURI,'Override');type.setAttribute('PartName','/'+target);type.setAttribute('ContentType','application/vnd.openxmlformats-officedocument.presentationml.slide+xml');types.documentElement.append(type);dirty=true;slideIndex++;await refreshSlides();await showSlide()}catch(e){status(e.message)}};
+async function addSlide(blank=false){try{await beforeSave();let n=1;while(zip.file('ppt/slides/slide'+n+'.xml'))n++;const target='ppt/slides/slide'+n+'.xml';const copy=currentDoc.cloneNode(true);
+if(blank){
+  const tree=nodes(copy,P,'spTree')[0];
+  for(const part of Array.from(tree.children))if(!['nvGrpSpPr','grpSpPr'].includes(part.localName))part.remove();
+  for(const part of Array.from(copy.documentElement.children))if(['timing','transition','extLst'].includes(part.localName))part.remove();
+}
+zip.file(target,new XMLSerializer().serializeToString(copy));const originalRel=currentPath.slice(0,currentPath.lastIndexOf('/')+1)+'_rels/'+currentPath.split('/').pop()+'.rels';if(zip.file(originalRel)){const rel=xml(new XMLSerializer().serializeToString(await doc(originalRel)));for(const node of Array.from(rel.documentElement.children))if(node.getAttribute('Type')?.endsWith('/notesSlide'))node.remove();zip.file('ppt/slides/_rels/slide'+n+'.xml.rels',new XMLSerializer().serializeToString(rel))}
+let rid=1;const ids=new Set(Array.from(presentationRels.documentElement.children).map(r=>r.getAttribute('Id')));while(ids.has('rId'+rid))rid++;const rel=presentationRels.createElementNS(presentationRels.documentElement.namespaceURI,'Relationship');rel.setAttribute('Id','rId'+rid);rel.setAttribute('Type',R+'/slide');rel.setAttribute('Target','slides/slide'+n+'.xml');presentationRels.documentElement.append(rel);const id=presentation.createElementNS(P,'p:sldId');id.setAttribute('id',Math.max(255,...slides.map(s=>Number(s.id.getAttribute('id'))))+1);id.setAttributeNS(R,'r:id','rId'+rid);slides[slideIndex].id.parentNode.insertBefore(id,slides[slideIndex].id.nextSibling);const types=await doc('[Content_Types].xml'),type=types.createElementNS(types.documentElement.namespaceURI,'Override');type.setAttribute('PartName','/'+target);type.setAttribute('ContentType','application/vnd.openxmlformats-officedocument.presentationml.slide+xml');types.documentElement.append(type);dirty=true;slideIndex++;await refreshSlides();await showSlide();status(blank?'Slide added.':'Slide duplicated.')}catch(e){status(e.message)}}
+$('duplicate').onclick=()=>addSlide();$('blank').onclick=()=>addSlide(true);
 $('removeSlide').onclick=()=>{if(slides.length<=1){status('Keep at least one slide.');return}$('deleteDialog').showModal()};$('deleteCancel').onclick=()=>$('deleteDialog').close();$('deleteOK').onclick=async()=>{$('deleteDialog').close();const slide=slides[slideIndex],rid=slide.id.getAttributeNS(R,'id');slide.id.remove();for(const rel of Array.from(presentationRels.documentElement.children))if(rel.getAttribute('Id')===rid)rel.remove();dirty=true;slideIndex=Math.max(0,slideIndex-1);await refreshSlides();await showSlide()};
-async function beforeSave(){}
-$('addText').onclick=async()=>{try{const ids=nodes(currentDoc,P,'cNvPr').map(n=>Number(n.getAttribute('id'))||0),id=Math.max(1,...ids)+1;const fragment=xml(`<p:sp xmlns:p="${P}" xmlns:a="${A}"><p:nvSpPr><p:cNvPr id="${id}" name="Text ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="914400" y="914400"/><a:ext cx="6000000" cy="1200000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="2400"/><a:t>New text</a:t></a:r><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>`);nodes(currentDoc,P,'spTree')[0].append(currentDoc.importNode(fragment.documentElement,true));dirty=true;await showSlide();status('Text box added. Edit its text below.')}catch(e){status(e.message)}};
+async function beforeSave(){
+  for(const [paragraph,additional] of paragraphsWithNewlines){
+    const first=nodes(paragraph,A,'r')[0];
+    if(first)first.after(...additional);
+  }
+  paragraphsWithNewlines.clear();
+}
+$('addText').onclick=async()=>{try{const ids=nodes(currentDoc,P,'cNvPr').map(n=>Number(n.getAttribute('id'))||0),id=Math.max(1,...ids)+1;const fragment=xml(`<p:sp xmlns:p="${P}" xmlns:a="${A}"><p:nvSpPr><p:cNvPr id="${id}" name="Text ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="914400" y="914400"/><a:ext cx="6000000" cy="1200000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="2400"/><a:t>New text</a:t></a:r><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>`);const shape=currentDoc.importNode(fragment.documentElement,true);nodes(currentDoc,P,'spTree')[0].append(shape);dirty=true;await renderSlide();selectShape(shape);$('texts').querySelector('textarea')?.focus();status('Text box added.')}catch(e){status(e.message)}};
+$('addImage').onclick=()=>$('imageFile').click();
+$('imageFile').onchange=async event=>{
+  const file=event.target.files?.[0];event.target.value='';
+  if(!file||busy)return;
+  busy=true;
+  $('editor').disabled=$('import').disabled=$('new').disabled=$('save').disabled=true;
+  try{
+    if(!['image/png','image/jpeg'].includes(file.type)||file.size>10*1024*1024)throw Error('Choose a PNG or JPEG image under 10 MB.');
+    const preview=new Image(),url=URL.createObjectURL(file);
+    preview.src=url;
+    try{await preview.decode();}finally{URL.revokeObjectURL(url);}
+    const ext=file.type==='image/png'?'png':'jpeg';
+    let number=1, target;
+    do{target='ppt/media/neon-image-'+number+'.'+ext;number++;}while(zip.file(target));
+    const types=await doc('[Content_Types].xml');
+    const relPath=relationshipsPath(currentPath);
+    if(!zip.file(relPath))zip.file(relPath,'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>');
+    const rel=await doc(relPath);
+    const used=new Set(Array.from(rel.documentElement.children).map(node=>node.getAttribute('Id')));
+    let index=1;while(used.has('rId'+index))index++;
+    const id='rId'+index,relationship=rel.createElementNS(rel.documentElement.namespaceURI,'Relationship');
+    relationship.setAttribute('Id',id);relationship.setAttribute('Type',R+'/image');relationship.setAttribute('Target','../media/'+target.split('/').pop());
+    const {width,height}=slideSize(), scale=Math.min(width*.65/preview.naturalWidth,height*.65/preview.naturalHeight);
+    const cx=Math.round(preview.naturalWidth*scale),cy=Math.round(preview.naturalHeight*scale);
+    const objectId=1+Math.max(1,...nodes(currentDoc,P,'cNvPr').map(node=>Number(node.getAttribute('id'))||0));
+    const picture=xml(`<p:pic xmlns:p="${P}" xmlns:a="${A}" xmlns:r="${R}"><p:nvPicPr><p:cNvPr id="${objectId}" name="Picture ${objectId}"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${Math.round((width-cx)/2)}" y="${Math.round((height-cy)/2)}"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`);
+    zip.file(target,await file.arrayBuffer());
+    rel.documentElement.append(relationship);
+    if(!Array.from(types.documentElement.children).some(node=>node.getAttribute('Extension')===ext)){
+      const type=types.createElementNS(types.documentElement.namespaceURI,'Default');type.setAttribute('Extension',ext);type.setAttribute('ContentType',file.type);
+      types.documentElement.prepend(type);
+    }
+    const shape=currentDoc.importNode(picture.documentElement,true);
+    nodes(currentDoc,P,'spTree')[0].append(shape);dirty=true;
+    await renderSlide();selectShape(shape);status('Image added.');
+  }catch(error){status(error.message);}
+  finally{busy=false;$('editor').disabled=$('import').disabled=$('new').disabled=$('save').disabled=false;}
+};
 </script></html>

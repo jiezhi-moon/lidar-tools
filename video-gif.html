@@ -437,7 +437,12 @@ html[data-embedded-tool] body>.wrap>.top,html[data-embedded-tool] body>.wrap>.ti
 :where(.card,.panel,.controls,.preview-card,.result-card){box-shadow:none!important}
 @media(max-width:620px){html body,html[data-tool-surface] body{padding:16px!important}}
 @media(prefers-color-scheme:dark){html,html[data-unified-ui]{--ui-bg:#202329;--ui-surface:#202329;--ui-soft:#262c36;--ui-ink:#e9edf4;--ui-muted:#929cab;--ui-line:#303640;--ui-accent:#7ea8ff;--ui-accent-soft:#283449}}
-</style><style>.quick-nav{display:none!important}</style><style>input,select{font-size:16px!important}video,img{max-width:100%}button,a[download]{min-height:44px}</style></head>
+</style><style>.quick-nav{display:none!important}</style><style>input,select{font-size:16px!important}video,img{max-width:100%}button,a[download]{min-height:44px}</style><style>
+html[data-unified-ui] :is(.meta,.status-box){background:var(--ui-soft)!important;color:var(--ui-ink)!important;border-color:var(--ui-line)!important}
+html[data-unified-ui] .status-box :is(.small-note,.status-line){color:var(--ui-ink)!important}
+html[data-unified-ui] .progress{background:var(--ui-line)!important}
+img[hidden],video[hidden],a[hidden]{display:none!important}
+</style></head>
 <body>
   <main class="shell">
     <section class="hero">
