@@ -147,6 +147,13 @@
       "version": "1.2.1",
       "summary": "Convert Clash YAML and Shadowrocket CONF, including nested select, url-test and fallback groups. Resolve unavailable policies before exporting.",
       "sha256": "34068090d7dbc2fb6d299d3acd32ea76a1b279e4bda929b5009b926a3891deec"
+    },
+    {
+      "id": "mind-map",
+      "title": "Mind Map",
+      "summary": "Create and rearrange branches, keep a local draft, and export JSON projects, SVG or Markdown.",
+      "version": "1.0.0",
+      "sha256": "ce629a86f0fcc24788dbe42a800ca1572a1304bed123f92693deadb20e41e7f0"
     }
   ]
 }
