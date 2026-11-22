@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mind Map</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui;background:#101419;color:#eff4fa;--line:#323c49;--panel:#1b222c;--accent:#8ce5c6}
+*{box-sizing:border-box}body{margin:0;display:flex;flex-direction:column;height:100dvh}
+header,.inspector{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:var(--panel)}
+header{border-bottom:1px solid var(--line)}.inspector{border-top:1px solid var(--line);padding-bottom:max(10px,env(safe-area-inset-bottom))}
+button,input,summary{color:inherit;font:inherit}button,summary{min-height:40px;padding:8px 11px;background:#252e39;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.primary{background:var(--accent);color:#112a21;font-weight:650}.spacer{flex:1}details{position:relative}summary{display:grid;place-items:center;list-style:none}summary::-webkit-details-marker{display:none}
+menu{position:absolute;z-index:3;right:0;top:100%;margin:5px 0;padding:6px;min-width:160px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 20px #0008}
+menu button{width:100%;margin-block:2px;text-align:left}
+#scroller{flex:1;overflow:auto;background:radial-gradient(circle,#303946 1px,transparent 1px) 0 0/21px 21px;overscroll-behavior:contain}
+#extent{position:relative;overflow:hidden;margin:auto;min-height:100%;min-width:100%}#map{position:absolute;inset:0 auto auto 0;transform-origin:top left}.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.node{position:absolute;width:158px;min-height:56px;padding:7px 8px;display:grid;place-items:center;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:none;user-select:none;background:#263449;border:1px solid #61738e;border-radius:11px;text-align:center;line-height:1.2}
+.node[data-root]{background:#204439;border-color:#65ab94;font-weight:700}.node[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:3px}.node[data-dragging]{cursor:grabbing}
+#label{min-width:110px;flex:1;min-height:40px;border:1px solid var(--line);background:#131921;border-radius:8px;padding:7px 10px}#status{font-size:.8rem;color:#c1cbd9;min-width:0}.zoom{display:flex;align-items:center;gap:4px}.zoom button{min-width:38px}.zoom output{min-width:47px;text-align:center}
+@media(max-width:540px){header,.inspector{gap:6px;padding-inline:8px}header .spacer{display:none}#label{flex-basis:65%}.inspector #status{width:100%}}
+</style>
+<body>
+<header aria-label="Mind map controls">
+  <button id="child" class="primary">Add branch</button><button id="sibling">Add sibling</button>
+  <button id="undo" aria-label="Undo">↶</button><button id="redo" aria-label="Redo">↷</button>
+  <button id="arrange">Arrange</button><span class="spacer"></span>
+  <div class="zoom"><button id="out" aria-label="Zoom out">−</button><output id="zoom">100%</output><button id="in" aria-label="Zoom in">+</button></div>
+  <details id="files"><summary aria-label="Project files">Files</summary><menu>
+    <button id="new">New map</button><button id="open">Open project</button>
+    <button data-export="json">Save project · JSON</button><button data-export="svg">Export SVG</button><button data-export="md">Export Markdown</button>
+  </menu></details>
+  <input id="import" type="file" accept=".json,application/json" hidden>
+</header>
+<div id="scroller" aria-label="Mind map canvas"><div id="extent"><div id="map"></div></div></div>
+<div class="inspector">
+  <input id="label" maxlength="84" aria-label="Selected topic" placeholder="Topic name" autocomplete="off">
+  <button id="remove">Delete branch</button><span id="status" role="status"></span>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const key='mind-map-v1', svgNS='http://www.w3.org/2000/svg';
+const WIDTH=158, HEIGHT=56, MAX=200;
+const blank=()=>[{id:1,parent:null,label:'Central idea',x:25,y:140}];
+let nodes=blank(), selected=1, zoom=.9, drag=null;
+const undo=[],redo=[];
+function valid(project) {
+  if(project?.version!==1 || !Array.isArray(project.nodes) || !project.nodes.length || project.nodes.length>MAX) throw Error('Choose a valid Mind Map project.');
+  const ids=new Set(), verified=project.nodes.map((node,index)=>{
+    if(!node || !Number.isSafeInteger(node.id) || node.id<1 || node.id>=Number.MAX_SAFE_INTEGER-MAX || ids.has(node.id) ||
+      (index ? !ids.has(node.parent) : node.parent!==null) || typeof node.label!=='string' || node.label.length>84 ||
+      ![node.x,node.y].every(value=>Number.isFinite(value)&&value>=0&&value<=80000)) throw Error('This project contains invalid branches.');
+    ids.add(node.id);
+    return {id:node.id,parent:node.parent,label:node.label,x:node.x,y:node.y};
+  });
+  return verified;
+}
+const storage=()=>window.leisureStorage||window.localStorage;
+try {const draft=storage().getItem(key);if(draft)nodes=valid(JSON.parse(draft));}catch{}
+selected=nodes[0].id;
+function report(message){$('status').textContent=message;}
+function save(){
+  try{storage().setItem(key,JSON.stringify({version:1,nodes}));report('Saved on this device');}
+  catch{report('Save failed. Export a project backup.');}
+}
+function snapshot(){return {nodes:structuredClone(nodes),selected};}
+function remember(before=snapshot()){undo.push(before);if(undo.length>32)undo.shift();redo.length=0;}
+function restore(from,to){if(!from.length)return;to.push(snapshot());({nodes,selected}=from.pop());save();render();}
+function arrange(){
+  let nextY=30;
+  function place(node,depth){
+    const children=nodes.filter(item=>item.parent===node.id);
+    children.forEach(child=>place(child,depth+1));
+    node.x=25+depth*205;
+    node.y=children.length?(children[0].y+children.at(-1).y)/2:nextY;
+    if(!children.length)nextY+=88;
+  }
+  place(nodes[0],0);
+  if(nextY<300)nodes.forEach(node=>node.y+=Math.floor((300-nextY)/2));
+}
+function bounds(){return {
+  width:Math.max(320,...nodes.map(node=>node.x+WIDTH+30)),
+  height:Math.max(320,...nodes.map(node=>node.y+HEIGHT+30)),
+};}
+function edgePath(parent,child){
+  const x1=parent.x+WIDTH,y1=parent.y+HEIGHT/2,x2=child.x,y2=child.y+HEIGHT/2,mid=(x1+x2)/2;
+  return `M ${x1} ${y1} C ${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`;
+}
+function edgeSVG() {
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.classList.add('edges');
+  svg.setAttribute('aria-hidden','true');
+  for(const node of nodes.slice(1)){
+    const path=document.createElementNS(svgNS,'path');
+    path.setAttribute('d',edgePath(nodes.find(item=>item.id===node.parent),node));
+    path.setAttribute('stroke','#7896ad');
+    path.setAttribute('stroke-width','2');
+    path.setAttribute('fill','none');
+    path.dataset.id=node.id;
+    svg.append(path);
+  }
+  return svg;
+}
+function sizeCanvas(){
+  const {width,height}=bounds();
+  Object.assign($('map').style,{width:width+'px',height:height+'px',transform:`scale(${zoom})`});
+  Object.assign($('extent').style,{width:Math.ceil(width*zoom)+'px',height:Math.ceil(height*zoom)+'px'});
+  $('zoom').value=Math.round(zoom*100)+'%';
+}
+function render(){
+  const map=$('map'), current=nodes.find(node=>node.id===selected);
+  sizeCanvas();
+  map.replaceChildren(edgeSVG());
+  for(const node of nodes){
+    const button=document.createElement('button');
+    button.className='node';
+    button.type='button';
+    button.dataset.id=node.id;
+    if(node.parent===null)button.dataset.root='';
+    button.style.left=node.x+'px';button.style.top=node.y+'px';
+    button.textContent=node.label||'Untitled';
+    button.setAttribute('aria-pressed',node.id===selected);
+    map.append(button);
+  }
+  $('label').value=current.label;
+  $('sibling').disabled=$('remove').disabled=current.parent===null;
+  $('child').disabled=nodes.length>=MAX;
+  $('sibling').disabled ||= nodes.length>=MAX;
+  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
+}
+function select(id) {
+  selected=id;
+  const current=nodes.find(node=>node.id===id);
+  for (const button of $('map').querySelectorAll('.node'))button.setAttribute('aria-pressed',Number(button.dataset.id)===id);
+  $('label').value=current.label;
+  $('remove').disabled=current.parent===null;
+  $('sibling').disabled=current.parent===null||nodes.length>=MAX;
+}
+function add(parent) {
+  if(parent===null||nodes.length>=MAX)return;
+  remember();
+  const siblings=nodes.filter(node=>node.parent===parent);
+  const origin=nodes.find(node=>node.id===parent);
+  selected=Math.max(...nodes.map(node=>node.id))+1;
+  nodes.push({id:selected,parent,label:'New topic',x:origin.x+205,y:origin.y});
+  if(siblings.length||nodes.some(node=>node.id!==selected&&node.x===origin.x+205&&Math.abs(node.y-origin.y)<HEIGHT))arrange();
+  save();render();
+  $('map').querySelector(`.node[data-id="${selected}"]`).scrollIntoView({block:'nearest',inline:'nearest'});
+  $('label').focus();$('label').select();
+}
+$('child').onclick=()=>add(selected);
+$('sibling').onclick=()=>add(nodes.find(node=>node.id===selected).parent);
+$('arrange').onclick=()=>{remember();arrange();save();render();};
+$('undo').onclick=()=>restore(undo,redo);
+$('redo').onclick=()=>restore(redo,undo);
+$('in').onclick=()=>{zoom=Math.min(2,zoom+.15);sizeCanvas();};
+$('out').onclick=()=>{zoom=Math.max(.3,zoom-.15);sizeCanvas();};
+$('label').oninput=event=>{
+  $('map').querySelector(`.node[data-id="${selected}"]`).textContent=event.target.value||'Untitled';
+};
+$('label').onchange=event=>{
+  const current=nodes.find(node=>node.id===selected);
+  if(current.label!==event.target.value){remember();current.label=event.target.value;save();$('undo').disabled=false;$('redo').disabled=true;}
+};
+$('label').onkeydown=event=>{if(event.key==='Enter')event.target.blur();};
+$('remove').onclick=()=>{
+  const current=nodes.find(node=>node.id===selected);
+  if(current.parent===null||!confirm('Delete this topic and all of its branches?'))return;
+  remember();
+  const removed=new Set([selected]);
+  nodes=nodes.filter(node=>{if(removed.has(node.parent))removed.add(node.id);return !removed.has(node.id);});
+  selected=current.parent;save();render();
+};
+$('map').addEventListener('click',event=>{const button=event.target.closest('.node');if(button&&event.detail===0)select(Number(button.dataset.id));});
+$('map').addEventListener('pointerdown',event=>{
+  const button=event.target.closest('.node');
+  if(!button||drag||event.button!==0)return;
+  $('label').blur();
+  select(Number(button.dataset.id));
+  const node=nodes.find(item=>item.id===selected);
+  drag={id:event.pointerId,button,node,before:snapshot(),x:event.clientX,y:event.clientY,left:node.x,top:node.y,moved:false};
+  button.setPointerCapture(event.pointerId);
+});
+$('map').addEventListener('pointermove',event=>{
+  if(drag?.id!==event.pointerId)return;
+  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<5)return;
+  drag.moved=true;drag.button.dataset.dragging='';
+  drag.node.x=Math.max(0,Math.min(80000,Math.round(drag.left+dx/zoom)));
+  drag.node.y=Math.max(0,Math.min(80000,Math.round(drag.top+dy/zoom)));
+  drag.button.style.left=drag.node.x+'px';drag.button.style.top=drag.node.y+'px';
+  $('map').querySelector('.edges').replaceWith(edgeSVG());
+  sizeCanvas();
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('map').addEventListener(type,event=>{
+  if(drag?.id!==event.pointerId)return;
+  const previous=drag;drag=null;
+  if(previous.moved){remember(previous.before);delete previous.button.dataset.dragging;save();$('undo').disabled=false;$('redo').disabled=true;}
+});
+$('new').onclick=()=>{
+  $('files').open=false;
+  if(!confirm('Start a new map? You can undo this action.'))return;
+  remember();nodes=blank();selected=1;save();render();
+};
+$('open').onclick=()=>{$('files').open=false;$('import').click();};
+$('import').onchange=async event=>{
+  const file=event.target.files[0];event.target.value='';
+  if(!file)return;
+  try{
+    if(file.size>512*1024)throw Error('This project exceeds 512 KB.');
+    const next=valid(JSON.parse(await file.text()));
+    remember();nodes=next;selected=nodes[0].id;save();render();
+  }catch(issue){report(issue.message);}
+};
+function exportSVG(){
+  const {width,height}=bounds();
+  const svg=edgeSVG();
+  svg.removeAttribute('class');svg.removeAttribute('aria-hidden');
+  svg.setAttribute('width',width);svg.setAttribute('height',height);
+  svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+  for(const node of nodes){
+    const rect=document.createElementNS(svgNS,'rect');
+    const text=document.createElementNS(svgNS,'text');
+    rect.setAttribute('x',node.x);rect.setAttribute('y',node.y);rect.setAttribute('width',WIDTH);rect.setAttribute('height',HEIGHT);
+    rect.setAttribute('rx','10');rect.setAttribute('fill',node.parent===null?'#204439':'#263449');
+    text.setAttribute('x',node.x+WIDTH/2);text.setAttribute('y',node.y+HEIGHT/2);
+    text.setAttribute('fill','#fff');text.setAttribute('font-family','system-ui,sans-serif');text.setAttribute('font-size','12');
+    text.setAttribute('text-anchor','middle');text.setAttribute('dominant-baseline','central');
+    text.textContent=node.label||'Untitled';
+    if(text.textContent.length>19){text.setAttribute('textLength',WIDTH-16);text.setAttribute('lengthAdjust','spacingAndGlyphs');}
+    svg.append(rect,text);
+  }
+  return new XMLSerializer().serializeToString(svg);
+}
+function markdown(node,depth=0){
+  const title=(node.label||'Untitled').replace(/[\\`*_\[\]<>]/g,'\\$&');
+  const line=depth?'  '.repeat(depth-1)+'- '+title:'# '+title;
+  return [line,...nodes.filter(item=>item.parent===node.id).map(child=>markdown(child,depth+1))].join('\n');
+}
+async function exportFile(format) {
+  $('files').open=false;
+  try{
+    const content=format==='json'?JSON.stringify({version:1,nodes},null,2):format==='svg'?exportSVG():markdown(nodes[0]);
+    const name=(nodes[0].label.replace(/[\\/:*?"<>|]/g,'-').trim()||'mind-map')+'.'+format;
+    const blob=new Blob([content],{type:{json:'application/json',svg:'image/svg+xml',md:'text/markdown'}[format]});
+    const bridge=window.webkit?.messageHandlers?.toolExport;
+    if(bridge){
+      const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(blob);});
+      await bridge.postMessage({name,data});
+    }else{
+      const url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+    }
+    report('Exported '+name);
+  }catch(issue){report(issue.message);}
+}
+document.querySelectorAll('[data-export]').forEach(button=>button.onclick=()=>exportFile(button.dataset.export));
+render();
+</script>
+</body>
+</html>
