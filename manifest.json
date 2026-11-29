@@ -67,9 +67,9 @@
     {
       "id": "luma-sort",
       "title": "Luma Sort",
-      "summary": "Complete downloaded water-sort game: original glass bottles, animated pours, sound, 30 levels, hints, undo and saved progress. Runs from this HTML package.",
-      "version": "1.2.0",
-      "sha256": "7fb4bc2a8b161a4508be3be43de8a8493904ca29a7d954eeab4e8edd78d7a676"
+      "summary": "Pour between independent bottles simultaneously, with quieter water audio and scroll-anchored animations.",
+      "version": "1.3.0",
+      "sha256": "6ca32d05bbfd253a421e20913ec41eec59c81c62c473ac4578522fd7f26b25e5"
     },
     {
       "id": "video-compressor",
@@ -154,6 +154,13 @@
       "summary": "Create and rearrange branches, keep a local draft, and export JSON projects, SVG or Markdown.",
       "version": "1.0.0",
       "sha256": "ce629a86f0fcc24788dbe42a800ca1572a1304bed123f92693deadb20e41e7f0"
+    },
+    {
+      "id": "color-lines",
+      "title": "Color Lines",
+      "summary": "Move colored balls along clear paths. Clear five or more matching balls horizontally or vertically and score each removed ball.",
+      "version": "1.0.0",
+      "sha256": "9f53bbbf3fb4e3c961e317fdb45e71021acf0b98fb3aaecd53a60573f7d18f85"
     }
   ]
 }
