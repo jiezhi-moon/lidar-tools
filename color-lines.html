@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Color Lines</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui;background:#101519;color:#eef4f4}*{box-sizing:border-box}body{margin:0;padding:16px}main{max-width:650px;margin:auto}header{display:flex;align-items:center;gap:16px;margin-bottom:16px}h1{font-size:22px;margin:0}header strong{margin-left:auto}button{font:inherit;cursor:pointer;color:inherit;border:1px solid #3a4c56;background:#203039;border-radius:8px;padding:9px 14px}.board{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;padding:7px;background:#24343b;border-radius:14px}.cell{padding:0;aspect-ratio:1;display:grid;place-items:center;min-width:0;border:0;background:#162229}.ball{width:72%;height:72%;border-radius:50%;background:radial-gradient(circle at 32% 26%,#ffffffb5,var(--color) 39%,#0008);box-shadow:0 2px 5px #0008}.selected{outline:2px solid #e6f5ad;outline-offset:-2px}.selected .ball{transform:translateY(-4px)}.next{display:flex;align-items:center;gap:9px;margin-bottom:12px}.next .ball{display:block;width:20px;height:20px}p{color:#b6c6c9;font-size:14px}#status{min-height:24px}
+</style>
+<main><header><h1>Color Lines</h1><strong>Score <span id="score">0</span></strong><button id="restart">New game</button></header>
+<div class="next">Next <span id="next" class="next"></span></div>
+<div id="board" class="board" role="group" aria-label="Color Lines board"></div>
+<p>Choose a ball, then an empty square. A clear horizontal or vertical path must connect them. Lines of five or more matching colors disappear. Three new balls appear after each move.</p><p id="status" role="status"></p></main>
+<script>
+const boardWidth = 9;
+function reachable(board,from,to) {
+  if(!board[from]||board[to]||from===to)return false;
+  const queue=[from],seen=new Set(queue);
+  for(let i=0;i<queue.length;i++){
+    const cell=queue[i],x=cell%boardWidth,y=Math.floor(cell/boardWidth);
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx=x+dx,ny=y+dy,next=ny*boardWidth+nx;
+      if(nx<0||nx>=boardWidth||ny<0||ny>=boardWidth||seen.has(next)||board[next])continue;
+      if(next===to)return true;
+      seen.add(next);queue.push(next);
+    }
+  }
+  return false;
+}
+function clearLines(board){
+  const removed=new Set();
+  for(let cell=0;cell<board.length;cell++){
+    if(!board[cell])continue;
+    for(const [dx,dy] of [[1,0],[0,1]]){
+      const line=[];
+      let x=cell%boardWidth,y=Math.floor(cell/boardWidth);
+      while(x<boardWidth&&y<boardWidth&&board[y*boardWidth+x]===board[cell]){
+        line.push(y*boardWidth+x);x+=dx;y+=dy;
+      }
+      if(line.length>=5)line.forEach(index=>removed.add(index));
+    }
+  }
+  for(const cell of removed)board[cell]=0;
+  return removed.size;
+}
+function spawn(board,colors,random=Math.random){
+  const empty=board.flatMap((color,index)=>color?[]:[index]);
+  for(const color of colors){
+    if(!empty.length)break;
+    const pos=Math.floor(random()*empty.length);
+    board[empty.splice(pos,1)[0]]=color;
+  }
+}
+function move(board,from,to,colors,random=Math.random){
+  if(!reachable(board,from,to))return null;
+  const next=[...board];
+  next[to]=next[from];next[from]=0;
+  let score=clearLines(next);
+  spawn(next,colors,random);
+  score+=clearLines(next);
+  return {board:next,score,over:next.every(Boolean)};
+}
+
+const colors=['','#f36880','#55b4ee','#f2c75e','#81c98c','#b49aef','#ec9962','#76d9d6'];
+const palette=()=>Array.from({length:3},()=>1+Math.floor(Math.random()*7));
+let board=Array(81).fill(0),score=0,selected=-1,next=palette(),over=false;
+const nodes=Array.from({length:81},(_,index)=>{
+ const button=document.createElement('button');button.className='cell';
+ button.onclick=()=>{
+  if(over)return;
+  if(board[index]){selected=index;render();return;}
+  if(selected<0)return;
+  const result=move(board,selected,index,next);
+  if(!result){document.getElementById('status').textContent='The path is blocked. Choose another square.';return;}
+  board=result.board;score+=result.score;over=result.over;selected=-1;next=palette();
+  document.getElementById('status').textContent=over?'Board full. Start a new game.':result.score?'Cleared '+result.score+' balls.':'';
+  save();render();
+ };document.getElementById('board').append(button);return button;
+});
+function ball(color){const el=document.createElement('span');el.className='ball';el.style.setProperty('--color',colors[color]);return el;}
+function render(){
+ document.getElementById('score').textContent=score;
+ nodes.forEach((node,index)=>{node.classList.toggle('selected',index===selected);node.setAttribute('aria-label','Row '+(Math.floor(index/9)+1)+', column '+(index%9+1)+(board[index]?', color '+board[index]:', empty'));node.replaceChildren(...(board[index]?[ball(board[index])]:[]));});
+ document.getElementById('next').replaceChildren(...next.map(ball));
+}
+function save(){try{localStorage.setItem('neon-color-lines',JSON.stringify({board,score,next,over}));}catch{}}
+function restart(){board=Array(81).fill(0);score=0;selected=-1;over=false;spawn(board,palette());next=palette();document.getElementById('status').textContent='';save();render();}
+document.getElementById('restart').onclick=()=>{if(confirm('Start a new game?'))restart();};
+try{const data=JSON.parse(localStorage.getItem('neon-color-lines'));if(!Array.isArray(data?.board)||data.board.length!==81||!data.board.every(n=>Number.isInteger(n)&&n>=0&&n<=7)||!Number.isSafeInteger(data.score)||data.score<0||!Array.isArray(data.next)||data.next.length!==3||!data.next.every(n=>Number.isInteger(n)&&n>=1&&n<=7))throw Error();({board,score,next,over}=data);render();}catch{restart();}
+</script></html>
