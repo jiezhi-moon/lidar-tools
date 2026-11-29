@@ -9,7 +9,8 @@
 <main>
 <section>
 <label for="direction">Conversion</label>
-<select id="direction"><option value="auto">Detect from configuration</option><option value="yaml">Clash YAML → Shadowrocket .conf</option><option value="conf">Shadowrocket .conf → Clash YAML</option></select>
+<select id="direction"><option value="auto">Detect from configuration</option><option value="yaml">Clash YAML → Shadowrocket .conf</option><option value="conf">Shadowrocket .conf → Clash YAML</option><option value="txt-yaml">TXT proxy list → Clash YAML</option><option value="txt-conf">TXT proxy list → Shadowrocket .conf</option></select>
+<label for="txtProtocol">TXT proxy protocol</label><select id="txtProtocol"><option value="http">HTTP</option><option value="socks5">SOCKS5</option></select><p class="muted">TXT accepts host:port:username:password or an explicit http:// or socks5:// URL. Credentials stay on your device.</p>
 <p class="muted">Converts compatible Clash / Mihomo and Shadowrocket configurations. Review unsupported items before exporting.</p>
 <button id="importFile" type="button">Import File</button><input id="fileInput" type="file" hidden>
 <label for="source" style="margin-top:12px">Source configuration</label>
@@ -399,7 +400,28 @@ function readConfGroup(line, notes, number) {
   return readGroup(raw,'conf',notes,'at line '+number);
 }
 
-function parseConfig(text, direction) {
+function parseProxyList(text,protocol='http') {
+  if(!['http','socks5'].includes(protocol))throw Error('Choose HTTP or SOCKS5.');
+  const nodes=[];
+  for(const [index,source] of text.replace(/^\uFEFF/,'').split(/\r\n|\r|\n/).entries()){
+    const line=source.trim();if(!line||/^[#;]/.test(line))continue;
+    let raw;
+    if(/^(http|https|socks5):\/\//i.test(line)){
+      try{const url=new URL(line);if(url.pathname!=='/'||url.search||url.hash)throw Error();raw={type:url.protocol.slice(0,-1),server:url.hostname,port:Number(url.port),username:decodeURIComponent(url.username),password:decodeURIComponent(url.password)};}catch{throw Error('Invalid TXT proxy at line '+(index+1)+'.');}
+    }else{
+      const match=/^(\[[^\]]+\]|[^:\s]+):(\d+):([^:]*):(.*)$/.exec(line);
+      if(match)raw={type:protocol,server:match[1],port:Number(match[2]),username:match[3],password:match[4]};
+    }
+    const node=raw&&normalizedProxy({...raw,name:'Proxy '+(nodes.length+1)});
+    if(!node)throw Error('Invalid TXT proxy at line '+(index+1)+'.');
+    nodes.push(node);
+  }
+  if(!nodes.length)throw Error('No proxies were found in this TXT file.');
+  return {nodes,rules:[],groups:[],skipped:[]};
+}
+
+function parseConfig(text, direction,protocol='http') {
+  if(direction==='txt')return parseProxyList(text,protocol);
   const rules = [];
   const nodes = [];
   const groups = [];
@@ -599,6 +621,7 @@ function invalidate() {
   $('exportStatus').textContent='';
 }
 $('source').oninput=()=>{revision++; filename=''; replacements.clear(); invalidate();};
+$('txtProtocol').onchange=()=>{revision++;replacements.clear();invalidate();};
 $('direction').onchange=()=>{revision++; replacements.clear(); invalidate();};
 
 $('importFile').onclick=async()=>{
@@ -611,6 +634,7 @@ $('importFile').onclick=async()=>{
 function detectFormat(source) {
   const lines=source.split(/\r\n|\r|\n/).map(line=>line.trim());
   const first=lines.find(line=>line && !/^[#;]/.test(line));
+  if(/^(?:https?|socks5):\/\/|^(?:\[[^\]]+\]|[^:\s]+):\d+:[^:]*:/i.test(first||''))return 'txt';
   if (/^\[(?:general|rule|proxy|proxy group|host|url rewrite|script)\]\s*(?:[;#].*)?$/i.test(first || '')) return 'conf';
   if (/^(?:DOMAIN(?:-SUFFIX|-KEYWORD)?|IP-CIDR6?|GEOIP|FINAL|MATCH)\s*,/i.test(first || '')) return 'conf';
   return 'yaml';
@@ -676,10 +700,10 @@ function convert() {
   }
   const selection=$('direction').value;
   const detected=detectFormat(text);
-  const from=selection==='auto'?detected:selection;
-  const target=from==='conf'?'yaml':'conf';
+  const from=selection==='auto'?detected:selection.startsWith('txt-')?'txt':selection;
+  const target=selection==='txt-conf'?'conf':from==='conf'||from==='txt'?'yaml':'conf';
   try {
-    current={...conversion(parseConfig(text,from),target,replacements),target};
+    current={...conversion(parseConfig(text,from,$('txtProtocol').value),target,replacements),target};
     renderReplacements();
     $('output').value=current.output;
     $('skipped').replaceChildren();
