@@ -144,9 +144,9 @@
     {
       "id": "proxy-config-converter",
       "title": "Proxy Config Converter",
-      "version": "1.2.1",
-      "summary": "Convert Clash YAML and Shadowrocket CONF, including nested select, url-test and fallback groups. Resolve unavailable policies before exporting.",
-      "sha256": "34068090d7dbc2fb6d299d3acd32ea76a1b279e4bda929b5009b926a3891deec"
+      "version": "1.3.0",
+      "summary": "Convert YAML, CONF or TXT proxy lists with HTTP/SOCKS5 selection. Preserve supported credentials and resolve unavailable policies before export.",
+      "sha256": "ca094a42d25442ad25039d740bc5229881528b700fdc09fc9f5ae3c17c0a7452"
     },
     {
       "id": "mind-map",
@@ -158,9 +158,9 @@
     {
       "id": "color-lines",
       "title": "Color Lines",
-      "summary": "Move colored balls along clear paths. Clear five or more matching balls horizontally or vertically and score each removed ball.",
-      "version": "1.0.0",
-      "sha256": "9f53bbbf3fb4e3c961e317fdb45e71021acf0b98fb3aaecd53a60573f7d18f85"
+      "summary": "Move colored balls through open paths, clear five or more horizontally or vertically, and keep progress across downloaded-game updates.",
+      "version": "1.0.1",
+      "sha256": "bb5399d968deb28a7972ddf53c9193921d0af35d00785f23acfb856750b70ade"
     }
   ]
 }

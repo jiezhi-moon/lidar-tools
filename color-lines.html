@@ -5,7 +5,7 @@
 :root{color-scheme:dark;font-family:system-ui;background:#101519;color:#eef4f4}*{box-sizing:border-box}body{margin:0;padding:16px}main{max-width:650px;margin:auto}header{display:flex;align-items:center;gap:16px;margin-bottom:16px}h1{font-size:22px;margin:0}header strong{margin-left:auto}button{font:inherit;cursor:pointer;color:inherit;border:1px solid #3a4c56;background:#203039;border-radius:8px;padding:9px 14px}.board{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;padding:7px;background:#24343b;border-radius:14px}.cell{padding:0;aspect-ratio:1;display:grid;place-items:center;min-width:0;border:0;background:#162229}.ball{width:72%;height:72%;border-radius:50%;background:radial-gradient(circle at 32% 26%,#ffffffb5,var(--color) 39%,#0008);box-shadow:0 2px 5px #0008}.selected{outline:2px solid #e6f5ad;outline-offset:-2px}.selected .ball{transform:translateY(-4px)}.next{display:flex;align-items:center;gap:9px;margin-bottom:12px}.next .ball{display:block;width:20px;height:20px}p{color:#b6c6c9;font-size:14px}#status{min-height:24px}
 </style>
 <main><header><h1>Color Lines</h1><strong>Score <span id="score">0</span></strong><button id="restart">New game</button></header>
-<div class="next">Next <span id="next" class="next"></span></div>
+<p id="saveIndicator" role="status"></p><div class="next">Next <span id="next" class="next"></span></div>
 <div id="board" class="board" role="group" aria-label="Color Lines board"></div>
 <p>Choose a ball, then an empty square. A clear horizontal or vertical path must connect them. Lines of five or more matching colors disappear. Three new balls appear after each move.</p><p id="status" role="status"></p></main>
 <script>
@@ -80,8 +80,8 @@ function render(){
  nodes.forEach((node,index)=>{node.classList.toggle('selected',index===selected);node.setAttribute('aria-label','Row '+(Math.floor(index/9)+1)+', column '+(index%9+1)+(board[index]?', color '+board[index]:', empty'));node.replaceChildren(...(board[index]?[ball(board[index])]:[]));});
  document.getElementById('next').replaceChildren(...next.map(ball));
 }
-function save(){try{localStorage.setItem('neon-color-lines',JSON.stringify({board,score,next,over}));}catch{}}
+async function save(){try{const value=JSON.stringify({board,score,next,over});if(window.leisureStorage?.write)await window.leisureStorage.write('color-lines-v1',value);else localStorage.setItem('color-lines-v1',value);document.getElementById('saveIndicator').textContent='';}catch{document.getElementById('saveIndicator').textContent='Progress could not be saved.';}}
 function restart(){board=Array(81).fill(0);score=0;selected=-1;over=false;spawn(board,palette());next=palette();document.getElementById('status').textContent='';save();render();}
 document.getElementById('restart').onclick=()=>{if(confirm('Start a new game?'))restart();};
-try{const data=JSON.parse(localStorage.getItem('neon-color-lines'));if(!Array.isArray(data?.board)||data.board.length!==81||!data.board.every(n=>Number.isInteger(n)&&n>=0&&n<=7)||!Number.isSafeInteger(data.score)||data.score<0||!Array.isArray(data.next)||data.next.length!==3||!data.next.every(n=>Number.isInteger(n)&&n>=1&&n<=7))throw Error();({board,score,next,over}=data);render();}catch{restart();}
+try{const data=JSON.parse((window.leisureStorage||localStorage).getItem('color-lines-v1')||(!window.leisureStorage&&localStorage.getItem('neon-color-lines')));if(!Array.isArray(data?.board)||data.board.length!==81||!data.board.every(n=>Number.isInteger(n)&&n>=0&&n<=7)||!Number.isSafeInteger(data.score)||data.score<0||!Array.isArray(data.next)||data.next.length!==3||!data.next.every(n=>Number.isInteger(n)&&n>=1&&n<=7))throw Error();({board,score,next,over}=data);render();}catch{restart();}
 </script></html>
