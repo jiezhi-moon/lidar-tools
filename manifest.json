@@ -11,9 +11,9 @@
     {
       "id": "mobile-invoice",
       "title": "手機開票",
-      "summary": "匯入 Excel、PDF 或圖片，編輯明細並匯出 XLSX。",
-      "version": "1.0.5",
-      "sha256": "01f5895e70a48d91de6c08f7ba321d02eda13562887a80abb61627c6878bf9bb"
+      "summary": "沿用來源檔名匯出 XLSX，重複時遞增編號，並統一 G80 級鏈條品名。",
+      "version": "1.0.6",
+      "sha256": "b0a794c03db51c9c2975a10350d6a872d93ad7c469b9467315dc0c6cd0d1574a"
     },
     {
       "id": "drawing-board",
