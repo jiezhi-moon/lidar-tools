@@ -82,7 +82,7 @@ struct DownloadTool: Codable, Identifiable {
 
 
 enum ToolLocalState {
-    static let keys = ["mind-map":"mind-map-v1", "clash-yaml":"clash-yaml-editor-v1", "shadowrocket-config":"shadowrocket-config-studio-v4", "color-lines":"color-lines-v1", "luma-sort":"luma-sort-v1", "sudoku-game":"sudoku-game-v1", "proxy-client":"proxy-client-v1", "fingerprint-browser":"profile-browser-routing-v1", "authenticator":"authenticator-vault-v1"]
+    static let keys = ["mobile-invoice":"invoice-export-filenames-v1", "mind-map":"mind-map-v1", "clash-yaml":"clash-yaml-editor-v1", "shadowrocket-config":"shadowrocket-config-studio-v4", "color-lines":"color-lines-v1", "luma-sort":"luma-sort-v1", "sudoku-game":"sudoku-game-v1", "proxy-client":"proxy-client-v1", "fingerprint-browser":"profile-browser-routing-v1", "authenticator":"authenticator-vault-v1"]
     static let limit = 512 * 1024
     private static func file(_ id:String) -> URL? {
         guard keys[id] != nil else { return nil }
